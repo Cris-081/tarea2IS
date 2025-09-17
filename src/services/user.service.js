@@ -18,3 +18,25 @@ export async function createUser(data) {
 export async function findUserByEmail(email) {
   return await userRepository.findOneBy({ email });
 }
+
+
+export async function updateUser(id, changes) {
+  const user = await userRepository.findOneBy({ id });
+  if (!user) throw new Error("Usuario no encontrado");
+
+  if (changes.password) {
+    changes.password = await bcrypt.hash(changes.password, 10);
+  }
+
+  userRepository.merge(user, changes);
+  return await userRepository.save(user);
+}
+
+
+export async function deleteUser(id) {
+  const user = await userRepository.findOneBy({ id });
+  if (!user) throw new Error("Usuario no encontrado");
+
+  await userRepository.remove(user);
+  return { id };
+}
